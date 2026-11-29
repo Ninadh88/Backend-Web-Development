@@ -1,21 +1,16 @@
-# Database Integration Assignment Starter
+# Database Integration
 
-Replace the in-memory repository implementation with PostgreSQL through Prisma. The starter already uses an asynchronous repository contract so services and controllers can remain stable during the swap.
+A PostgreSQL-backed REST API using Prisma ORM.
 
-## Run
+## Requirements
 
-```bash
-npm install
-npm start
-```
+- Node.js
+- PostgreSQL
+- npm
 
-## Prisma preparation
+## Setup
 
-Copy `.env.example` to `.env` with a local PostgreSQL URL. The schema is intentionally incomplete for the assignment.
+1. Install dependencies:
 
-```bash
-npm run prisma:format
-npm run prisma:validate
-```
-
-Read the platform question before editing. Do not add platform-only `question.md`, answer files, tests, or specs to this repository. Never commit `.env` or real credentials.
+   ```bash
+   npm install

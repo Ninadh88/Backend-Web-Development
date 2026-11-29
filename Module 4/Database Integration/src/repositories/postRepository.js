@@ -1,36 +1,70 @@
-const seed = require('../data/postSeed');
+const prisma = require('../database/prisma');
+const handleDatabaseError = require('../database/handleDatabaseError');
 
-// Starter implementation: same async contract, temporary in-memory storage.
-const posts = seed.map((post) => ({ ...post }));
-let nextId = posts.reduce((max, post) => Math.max(max, post.id), 0) + 1;
+async function execute(operation) {
+  try {
+    return await operation();
+  } catch (error) {
+    handleDatabaseError(error);
+  }
+}
 
 async function findAll() {
-  return posts.map((post) => ({ ...post }));
+  return execute(() => prisma.post.findMany());
 }
 
 async function findById(id) {
-  return posts.find((post) => post.id === Number(id)) || null;
+  return execute(() =>
+    prisma.post.findUnique({
+      where: { id: Number(id) },
+    })
+  );
 }
 
 async function create(fields) {
-  const post = { id: nextId++, title: fields.title, body: fields.body || '', authorId: fields.authorId };
-  posts.push(post);
-  return { ...post };
+  return execute(() =>
+    prisma.post.create({
+      data: {
+        title: fields.title,
+        body: fields.body || '',
+        authorId: fields.authorId,
+      },
+    })
+  );
 }
 
 async function update(id, patch) {
-  const post = posts.find((candidate) => candidate.id === Number(id));
-  if (!post) return null;
-  if (patch.title !== undefined) post.title = patch.title;
-  if (patch.body !== undefined) post.body = patch.body;
-  return { ...post };
+  return execute(async () => {
+    const result = await prisma.post.updateMany({
+      where: { id: Number(id) },
+      data: {
+        ...(patch.title !== undefined && { title: patch.title }),
+        ...(patch.body !== undefined && { body: patch.body }),
+      },
+    });
+
+    if (result.count === 0) return null;
+
+    return prisma.post.findUnique({
+      where: { id: Number(id) },
+    });
+  });
 }
 
 async function remove(id) {
-  const index = posts.findIndex((post) => post.id === Number(id));
-  if (index === -1) return false;
-  posts.splice(index, 1);
-  return true;
+  return execute(async () => {
+    const result = await prisma.post.deleteMany({
+      where: { id: Number(id) },
+    });
+
+    return result.count > 0;
+  });
 }
 
-module.exports = { findAll, findById, create, update, remove };
+module.exports = {
+  findAll,
+  findById,
+  create,
+  update,
+  remove,
+};
